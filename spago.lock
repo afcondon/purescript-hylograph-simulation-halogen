@@ -12,10 +12,7 @@
               "halogen-subscriptions": ">=2.0.0 <3.0.0"
             },
             {
-              "hylograph-d3-kernel": ">=0.1.0 <0.2.0"
-            },
-            {
-              "hylograph-simulation": ">=0.5.0 <0.7.0"
+              "hylograph-simulation": ">=1.0.0 <2.0.0"
             },
             {
               "maybe": ">=6.0.0 <7.0.0"
@@ -689,7 +686,11 @@
         "zipperarray": "2.0.0"
       }
     },
-    "extra_packages": {}
+    "extra_packages": {
+      "hylograph-forces": "0.1.0",
+      "hylograph-selection": "0.6.0",
+      "hylograph-simulation": "1.0.0"
+    }
   },
   "packages": {
     "aff": {
@@ -1060,24 +1061,26 @@
         "unsafe-reference"
       ]
     },
-    "hylograph-d3-kernel": {
+    "hylograph-forces": {
       "type": "registry",
       "version": "0.1.0",
-      "integrity": "sha256-jP+uXTD1GhiZP1eXwANOcpifA7vI364NJWGEP1XLfx0=",
+      "integrity": "sha256-HlxKt1inj+l1e3JDVkvABfD/HE0qJqektePBY0DJCgw=",
       "dependencies": [
         "arrays",
         "effect",
+        "either",
         "foldable-traversable",
-        "foreign-object",
-        "hylograph-simulation-core",
+        "functions",
+        "integers",
+        "lists",
         "maybe",
         "nullable",
+        "numbers",
         "ordered-collections",
         "prelude",
         "refs",
-        "tuples",
-        "typelevel-prelude",
-        "web-dom"
+        "st",
+        "tuples"
       ]
     },
     "hylograph-graph": {
@@ -1102,8 +1105,8 @@
     },
     "hylograph-selection": {
       "type": "registry",
-      "version": "0.5.3",
-      "integrity": "sha256-X5x2KqHmGGJCxDJauyJFoBSEekW/ZRKxTm8Hvf096so=",
+      "version": "0.6.0",
+      "integrity": "sha256-cU/P8B9DDRuhUJytdCGGTVctGoNFxJbsQ27G5LjJZVQ=",
       "dependencies": [
         "arrays",
         "colors",
@@ -1132,7 +1135,6 @@
         "typelevel-prelude",
         "unsafe-coerce",
         "web-dom",
-        "web-events",
         "web-html",
         "web-pointerevents",
         "web-uievents"
@@ -1140,15 +1142,19 @@
     },
     "hylograph-simulation": {
       "type": "registry",
-      "version": "0.6.0",
-      "integrity": "sha256-ZnQO7UF7GWuUQXzdScNJHab3u3aTuhKrgs6EJotYUtQ=",
+      "version": "1.0.0",
+      "integrity": "sha256-KiIbId5LRaudnZtlFibVlt7nMh3Gp6XQjM6tDA2vLQY=",
       "dependencies": [
         "aff",
         "arrays",
         "console",
         "effect",
+        "either",
+        "exceptions",
         "foldable-traversable",
         "foreign-object",
+        "functions",
+        "hylograph-forces",
         "hylograph-selection",
         "hylograph-transitions",
         "integers",
@@ -1162,21 +1168,6 @@
         "tuples",
         "typelevel-prelude",
         "web-dom"
-      ]
-    },
-    "hylograph-simulation-core": {
-      "type": "registry",
-      "version": "0.1.0",
-      "integrity": "sha256-t5hU6gx2zRbtaehPB8a2fFPYy3HuNWUQ3QCL2RXqwlw=",
-      "dependencies": [
-        "arrays",
-        "effect",
-        "foreign-object",
-        "integers",
-        "maybe",
-        "ordered-collections",
-        "prelude",
-        "refs"
       ]
     },
     "hylograph-transitions": {
