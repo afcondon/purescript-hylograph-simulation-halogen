@@ -19,9 +19,9 @@
 -- |   _ -> pure unit
 -- | ```
 -- |
--- | ## Legacy: Low-Level D3 Kernel API
+-- | ## Lower level: a simulation made with callbacks
 -- |
--- | For advanced use cases requiring direct D3 callback control:
+-- | For a `Hylograph.ForceEngine.Simulation` made with `createWithCallbacks`:
 -- |
 -- | ```purescript
 -- | handleAction Initialize = do
@@ -35,11 +35,9 @@ module Hylograph.ForceEngine.Halogen
     toHalogenEmitter
   , module SimEmitterExport
 
-    -- * Legacy D3 Kernel API (for advanced use)
+    -- * A simulation made with callbacks
   , subscribeToSimulation
-  , subscribeToGroup
-  , D3SimulationEvent(..)
-  , D3SimulationCallbacks
+  , module EngineExport
   ) where
 
 import Prelude
@@ -55,15 +53,10 @@ import Hylograph.Simulation.Emitter (SimulationEmitter)
 import Hylograph.Simulation.Emitter (SimulationEmitter) as SimEmitterExport
 import Hylograph.Simulation (SimulationEvent) as HighLevel
 
--- Legacy D3 kernel events (renamed to avoid conflict)
-import Hylograph.Kernel.D3.Events (SimulationEvent, SimulationCallbacks)
-import Hylograph.Kernel.D3.Events (SimulationEvent(..)) as D3
-import Hylograph.Kernel.D3.Simulation (Simulation, getCallbacks)
-import Hylograph.Kernel.D3.SimulationGroup (SimulationGroup, getGroupCallbacks)
-
--- Re-export legacy types with prefixed names
-type D3SimulationEvent = SimulationEvent
-type D3SimulationCallbacks = SimulationCallbacks
+-- The engine's own events, for a simulation made with callbacks
+import Hylograph.ForceEngine.Events (SimulationEvent(..), SimulationCallbacks)
+import Hylograph.ForceEngine.Events (SimulationEvent(..), SimulationCallbacks) as EngineExport
+import Hylograph.ForceEngine.Simulation (Simulation, getCallbacks)
 
 -- =============================================================================
 -- High-Level API (Recommended)
@@ -72,7 +65,7 @@ type D3SimulationCallbacks = SimulationCallbacks
 -- | Convert a framework-agnostic SimulationEmitter to Halogen's Emitter.
 -- |
 -- | This is the recommended way to integrate simulations with Halogen.
--- | It works with both D3 and WASM engines using the same event model.
+-- | It works with either engine, using the same event model.
 -- |
 -- | ```purescript
 -- | import Hylograph.Simulation (runSimulation, SimulationEvent(..))
@@ -103,87 +96,28 @@ toHalogenEmitter simEmitter = do
   pure emitter
 
 -- =============================================================================
--- Legacy D3 Kernel API (for advanced/backwards-compatible use)
+-- A simulation made with callbacks
 -- =============================================================================
 
--- | Create a Halogen subscription emitter for simulation events.
+-- | A Halogen emitter of the engine's events (`Tick`, `Started`, `Stopped`,
+-- | `AlphaDecayed`) for a `Hylograph.ForceEngine.Simulation`.
 -- |
--- | This function wires up the simulation's callback system to emit
--- | Halogen-compatible events. The emitter can be used with `H.subscribe`.
--- |
--- | Note: The simulation must have been created with `createWithCallbacks`.
--- | If created with plain `create`, this function returns an emitter that
--- | never fires.
--- |
--- | Example:
--- | ```purescript
--- | -- In Halogen component Initialize:
--- | callbacks <- liftEffect defaultCallbacks
--- | sim <- liftEffect $ createWithCallbacks config callbacks
--- | emitter <- liftEffect $ subscribeToSimulation sim
--- | void $ H.subscribe $ emitter <#> SimulationEvent
--- |
--- | -- In handleAction:
--- | handleAction (SimulationEvent event) = case event of
--- |   Tick -> liftEffect updateDOMPositions
--- |   Started -> H.modify_ _ { simRunning = true }
--- |   Stopped -> H.modify_ _ { simRunning = false }
--- |   AlphaDecayed alpha -> when (alpha < 0.1) doSomething
--- | ```
-subscribeToSimulation :: forall row linkRow.
-  Simulation row linkRow
-  -> Effect (HS.Emitter D3SimulationEvent)
+-- | The simulation must have been made with `createWithCallbacks`; made
+-- | with plain `create`, it has no callbacks and the emitter never fires.
+subscribeToSimulation
+  :: forall row linkRow
+   . Simulation row linkRow
+  -> Effect (HS.Emitter SimulationEvent)
 subscribeToSimulation sim = do
   { emitter, listener } <- HS.create
-
-  -- Wire up callbacks to emit events
   case getCallbacks sim of
-    Nothing -> pure unit  -- No callbacks configured, emitter will never fire
-    Just cbs -> wireUpCallbacks listener cbs
-
+    Nothing -> pure unit
+    Just callbacks -> wireUpCallbacks listener callbacks
   pure emitter
 
--- | Internal: Wire up simulation callbacks to emit events
-wireUpCallbacks :: HS.Listener D3SimulationEvent -> D3SimulationCallbacks -> Effect Unit
-wireUpCallbacks listener cbs = do
-  -- Wire tick callback
-  Ref.write (HS.notify listener D3.Tick) cbs.onTick
-
-  -- Wire start callback
-  Ref.write (HS.notify listener D3.Started) cbs.onStart
-
-  -- Wire stop callback
-  Ref.write (HS.notify listener D3.Stopped) cbs.onStop
-
-  -- Wire alpha threshold callback
-  Ref.write (\alpha -> HS.notify listener (D3.AlphaDecayed alpha)) cbs.onAlphaThreshold
-
--- | Create a Halogen subscription emitter for a simulation group.
--- |
--- | This provides a single subscription for multiple synchronized simulations.
--- | The group must have been created with `createGroupWithCallbacks`.
--- |
--- | Example:
--- | ```purescript
--- | callbacks <- liftEffect defaultCallbacks
--- | group <- liftEffect $ createGroupWithCallbacks 6 defaultConfig callbacks
--- | emitter <- liftEffect $ subscribeToGroup group
--- | void $ H.subscribe $ emitter <#> \event -> case event of
--- |   Tick -> UpdateAllGraphPositions
--- |   Started -> H.modify_ _ { simRunning = true }
--- |   Stopped -> H.modify_ _ { simRunning = false }
--- |   _ -> pure unit
--- | liftEffect $ startGroup group
--- | ```
-subscribeToGroup :: forall row linkRow.
-  SimulationGroup row linkRow
-  -> Effect (HS.Emitter D3SimulationEvent)
-subscribeToGroup group = do
-  { emitter, listener } <- HS.create
-
-  -- Wire up callbacks to emit events
-  case getGroupCallbacks group of
-    Nothing -> pure unit  -- No callbacks configured, emitter will never fire
-    Just cbs -> wireUpCallbacks listener cbs
-
-  pure emitter
+wireUpCallbacks :: HS.Listener SimulationEvent -> SimulationCallbacks -> Effect Unit
+wireUpCallbacks listener callbacks = do
+  Ref.write (HS.notify listener Tick) callbacks.onTick
+  Ref.write (HS.notify listener Started) callbacks.onStart
+  Ref.write (HS.notify listener Stopped) callbacks.onStop
+  Ref.write (\alpha -> HS.notify listener (AlphaDecayed alpha)) callbacks.onAlphaThreshold
