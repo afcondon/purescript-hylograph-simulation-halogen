@@ -24,3 +24,9 @@ package:
     - maybe: ">=6.0.0 <7.0.0"
     - prelude: ">=6.0.2 <7.0.0"
     - refs: ">=6.0.0 <7.0.0"
+  test:
+    main: Test.Main
+    dependencies:
+      - arrays
+      - assert
+      - console
