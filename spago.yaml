@@ -3,9 +3,10 @@ workspace:
     registry: 80.8.0
   extraPackages:
     # Published after package set 80.8.0 was cut.
-    hylograph-simulation: "1.0.0"
-    hylograph-forces: "0.1.0"
-    hylograph-selection: "0.6.0"
+    hylograph-simulation: "2.0.1"
+    hylograph-forces: "0.2.0"
+    hylograph-selection: "0.7.0"
+    hylograph-transitions: "0.1.1"
 
 package:
   name: hylograph-simulation-halogen
@@ -19,7 +20,7 @@ package:
   dependencies:
     - effect: ">=4.0.0 <5.0.0"
     - halogen-subscriptions: ">=2.0.0 <3.0.0"
-    - hylograph-simulation: ">=1.0.0 <2.0.0"
+    - hylograph-simulation: ">=1.0.0 <3.0.0"
     - maybe: ">=6.0.0 <7.0.0"
     - prelude: ">=6.0.2 <7.0.0"
     - refs: ">=6.0.0 <7.0.0"

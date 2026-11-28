@@ -12,7 +12,7 @@
               "halogen-subscriptions": ">=2.0.0 <3.0.0"
             },
             {
-              "hylograph-simulation": ">=1.0.0 <2.0.0"
+              "hylograph-simulation": ">=1.0.0 <3.0.0"
             },
             {
               "maybe": ">=6.0.0 <7.0.0"
@@ -687,9 +687,10 @@
       }
     },
     "extra_packages": {
-      "hylograph-forces": "0.1.0",
-      "hylograph-selection": "0.6.0",
-      "hylograph-simulation": "1.0.0"
+      "hylograph-forces": "0.2.0",
+      "hylograph-selection": "0.7.0",
+      "hylograph-simulation": "2.0.1",
+      "hylograph-transitions": "0.1.1"
     }
   },
   "packages": {
@@ -1063,8 +1064,8 @@
     },
     "hylograph-forces": {
       "type": "registry",
-      "version": "0.1.0",
-      "integrity": "sha256-HlxKt1inj+l1e3JDVkvABfD/HE0qJqektePBY0DJCgw=",
+      "version": "0.2.0",
+      "integrity": "sha256-Pr8L2ezn6omDAHGwE0WzRHGMV0JF7F414KhyoVYj6kE=",
       "dependencies": [
         "arrays",
         "effect",
@@ -1105,8 +1106,8 @@
     },
     "hylograph-selection": {
       "type": "registry",
-      "version": "0.6.0",
-      "integrity": "sha256-cU/P8B9DDRuhUJytdCGGTVctGoNFxJbsQ27G5LjJZVQ=",
+      "version": "0.7.0",
+      "integrity": "sha256-Z0iE4rxSbcAI1b9/2ztyWh5t9WBA8XbEN4kqiURas10=",
       "dependencies": [
         "arrays",
         "colors",
@@ -1142,8 +1143,8 @@
     },
     "hylograph-simulation": {
       "type": "registry",
-      "version": "1.0.0",
-      "integrity": "sha256-KiIbId5LRaudnZtlFibVlt7nMh3Gp6XQjM6tDA2vLQY=",
+      "version": "2.0.1",
+      "integrity": "sha256-OwHxA8OV61ttiT+/RC9pRW3QLVS32L1UEZHXmuzb0aU=",
       "dependencies": [
         "aff",
         "arrays",
@@ -1172,8 +1173,8 @@
     },
     "hylograph-transitions": {
       "type": "registry",
-      "version": "0.1.0",
-      "integrity": "sha256-4OxA786UfwAbJYVyLKrbtR7Pc+B1chPKvYkmhh5ye04=",
+      "version": "0.1.1",
+      "integrity": "sha256-GBNkHj4E8qPHPwE98esVmDxsiStdr1IUjpvWyX7pEs4=",
       "dependencies": [
         "arrays",
         "control",
