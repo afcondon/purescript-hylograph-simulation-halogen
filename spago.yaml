@@ -12,7 +12,7 @@ package:
   name: hylograph-simulation-halogen
   description: Halogen integration for Hylograph force simulations
   publish:
-    version: 0.6.0
+    version: 0.6.1
     license: MIT
     location:
       githubOwner: afcondon
