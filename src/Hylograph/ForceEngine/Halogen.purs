@@ -84,16 +84,12 @@ import Hylograph.ForceEngine.Simulation (Simulation, getCallbacks)
 -- |   Started -> pure unit
 -- |   Stopped -> pure unit
 -- | ```
+-- |
+-- | Each Halogen subscription is its own subscription to the simulation's
+-- | emitter, and cancelling it (as Halogen does when the component is
+-- | finalized) unsubscribes from the simulation too.
 toHalogenEmitter :: SimulationEmitter -> Effect (HS.Emitter HighLevel.SimulationEvent)
-toHalogenEmitter simEmitter = do
-  -- Create Halogen emitter/listener pair
-  { emitter, listener } <- HS.create
-
-  -- Subscribe to simulation events and forward to Halogen listener
-  _ <- Emitter.subscribe simEmitter \event ->
-    HS.notify listener event
-
-  pure emitter
+toHalogenEmitter simEmitter = pure (HS.makeEmitter (Emitter.subscribe simEmitter))
 
 -- =============================================================================
 -- A simulation made with callbacks
@@ -104,6 +100,12 @@ toHalogenEmitter simEmitter = do
 -- |
 -- | The simulation must have been made with `createWithCallbacks`; made
 -- | with plain `create`, it has no callbacks and the emitter never fires.
+-- |
+-- | It takes the callbacks over: whatever was written to them before
+-- | (`onSimulationTick updateDOM callbacks`, say) is replaced, and so is an
+-- | earlier `subscribeToSimulation` of the same simulation. Do per-tick DOM
+-- | work in the Halogen handler for `Tick`, or keep it in the callbacks and
+-- | do not use this.
 subscribeToSimulation
   :: forall row linkRow
    . Simulation row linkRow
